@@ -4,6 +4,15 @@
 
 Native Apple Silicon macOS CLI and MCP server that audits and patches VESA EDID 1.4 / CTA-861 display overrides for 3D monitors, AR glasses, 3D projectors, and 4K OLEDs, weaves stereo/lenticular frames on Metal, and converts Apple MV-HEVC Spatial Video bidirectionally via VideoToolbox — in a single **645 KB** zero-dependency binary.
 
+## Try Free Without Attached Hardware
+
+```bash
+brew install raydeoliveira/tap/stereoweave
+stereoweave edid budget --width 3840 --height 1080 --hz 60 --link usbc-4lane --json
+```
+
+Returns `"requiredGbps":6.271`, `"linkCapacityGbps":25.92`, and `"fits":true` for Full-SBS 3840×1080@60 Hz over 4-lane USB-C.
+
 ## Measured Footprint
 
 Measured on Apple M4 Max (`arm64-apple-macos14.0`, Swift 6.4.2):
