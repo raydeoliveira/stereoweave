@@ -163,7 +163,7 @@ Every command accepts `--json` and emits `{"schema_version":1,"ok":true|false,"d
 
 ## License & Support
 
-- Commercial binary distribution is licensed under [LICENSE](LICENSE) (Free Core + $29 one-time Perpetual Pro license via Polar.sh, valid for up to 3 personal Macs, offline-capable with zero telemetry).
+- Commercial binary distribution is licensed under [LICENSE](COMMERCIAL_LICENSE.md) (Free Core + $29 one-time Perpetual Pro license via Polar.sh, valid for up to 3 personal Macs, offline-capable with zero telemetry).
 - Security & vulnerability disclosure: [SECURITY.md](SECURITY.md).
 - AI Agent integration docs: [SKILL.md](SKILL.md) and [server.json](server.json).
 
@@ -177,3 +177,5 @@ brew install stereoweave
 - **MCP Clients (One-Click `.mcpb`)**: Download `stereoweave-0.1.0-macos-arm64.mcpb` from [GitHub Releases](https://github.com/raydeoliveira/stereoweave/releases/tag/v0.1.0).
 - **Pro License ($29, or $49 Complete 4-Tool Spatial Wedge Bundle)**: Purchase at [https://polar.sh/raymond-de-oliveira](https://polar.sh/raymond-de-oliveira) and activate via `stereoweave license activate --key <YOUR-KEY>`.
 - **Distribution Notice**: This public repository hosts official documentation, AI-agent `SKILL.md` / `server.json` manifests, and signed commercial release archives. Source code is maintained privately.
+
+Documentation, packaging manifests, Dockerfiles, and skill files in this public distribution repository are licensed under the [MIT License](LICENSE). Compiled release binaries, private source code, and hosted Pro/API services remain proprietary under [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
