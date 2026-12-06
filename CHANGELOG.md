@@ -2,6 +2,36 @@
 
 All notable changes to StereoWeave are documented in this file.
 
+## [0.2.0] — 2026-12-06
+
+Fixes from an independent QA audit. Each change below has a regression test; the 0.1.0 figures in parentheses come from running the 0.1.0 binary.
+
+### Changed (behaviour)
+- **`convert` output safety**: `--output` is checked before encoding. An empty path, an existing directory or symlink, a path whose parent does not exist, or the input file itself exits `2` (`INVALID_USAGE`) and nothing is removed (for `--output ""`, 0.1.0 replaced the working directory, contents included, with the video). The finished file is renamed onto `--output` in one same-directory `rename(2)`, replacing only a regular file. The MCP `convert_spatial_media` tool applies the same checks.
+- **`convert` interrupts**: `SIGINT`, `SIGTERM` and `SIGHUP` cancel the writer, delete the hidden `.stereoweave-<UUID>.<ext>` temp file, print the `INTERRUPTED` error envelope under `--json`, and exit `130` (0.1.0 died from the signal and left the temp file).
+- **`edid apply` staging**: the new override is written to `<target>.pending`, read back, and renamed over the target only after an explicit `y`. A timeout, refusal, unwritable prompt, `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT`, or `SIGKILL` leaves the previous override (or, on a first-time apply, no override); 0.1.0 wrote the live override before asking and kept it after `SIGHUP`, `SIGQUIT`, `SIGPIPE`, `SIGKILL`, or a prompt it could not write. `SIGPIPE` is ignored process-wide.
+- **Snapshot provenance**: the first snapshot is kept until `edid restore` consumes it (a second apply no longer overwrites it), and `snapshot_v<v>_p<p>.json` records the sha256 of the prior and the installed override. `apply` and `restore` refuse (exit `2`) to replace or delete an override that matches neither unless `--force`; `restore` without a snapshot never deletes an override StereoWeave did not install.
+- **`edid restore --dry-run`** reports the planned write-back or deletion (`"dryRun": true`) and changes nothing (0.1.0 ignored the flag and deleted the override).
+- **Apply identity**: the plist's EDID bytes 8-11 and its `DisplayVendorID` / `DisplayProductID` must match `--display-vendor` / `--display-product`, which now parse as 1-4 hex digits (UInt16); a mismatch exits `2`.
+- **Commercial licence**: a cache older than 7 days is revalidated with its stored activation id and `validatedAtUTC` is refreshed; the licence turns inactive only on a non-granted Polar answer or when offline past the 14-day grace. Re-activating the key already active on this Mac revalidates that activation instead of consuming another. A cache entry needs both key and activation id, and timestamps more than 5 minutes in the future are rejected. `STEREOWEAVE_POLAR_ORG_ID` is honoured only in debug and OSS builds. Under `sudo`, the cache and snapshots use the invoking user's home (`SUDO_UID`). All Polar HTTP goes through `LicenseTransportPort`, so tests use a stub instead of the network.
+- **MCP**: `tools/call` arguments are validated against each tool's `inputSchema`, now closed with `additionalProperties: false` and `required`. Non-integral or out-of-range numbers (for example `1e300`, which crashed 0.1.0), wrong types and unknown keys return `isError: true` with the `{"ok":false,"code","message","hint"}` envelope instead of a trap or a silent default. JSON-RPC batches are answered as arrays, scalars and empty batches get `-32600`, and response objects are not answered.
+- **CVT-RB v2** (`edid budget`, patch timings): vertical back porch 6, vertical sync 8, vertical front porch = VBI - 14, pixel clock rounded down to 1 kHz. 3840x1080@60 is now 261.307 MHz with VFP 17 (0.1.0: 261.310 MHz, VFP 1); 3840x2160@60 is 522.614 MHz with VFP 48 (0.1.0: 522.620 MHz, VFP 1).
+- **HDMI 4:2:2**: on HDMI TMDS links YCbCr 4:2:2 is counted at 24 bits per pixel, so 3840x2160@75 8-bit 4:2:2 on `hdmi20` needs 15.79 Gbps and reports `fits: false` (0.1.0: 10.53 Gbps, `fits: true`).
+- **`--preset hdmi-3d-framepack`** merges 3D_present and 3D_Structure_ALL into the sink's existing HDMI VSDB, keeping deep-colour flags, Max TMDS, latency, HDMI_VICs, physical address and block order, and raises the CTA-861 revision to 3 when it is lower.
+- **`--preset force-rgb444`** clears byte 24 bits 4-3 only on EDID 1.4 digital inputs; EDID 1.3 and analog inputs keep byte 24.
+- **CTA-861 parsing**: data blocks are merged across every CTA extension block, the SVD native bit is stripped only for codes 129-192 (VIC 193 and above are kept), and a block with `d=0` yields no detailed timings or data blocks.
+- **CLI contract**: a closed or broken stdout exits `1` with a stderr diagnostic instead of aborting; `--help --json` returns the usage as JSON; `edid budget` without `--width`, `--height` and `--hz` exits `2`; `edid patch <f> --out <f>` refuses to overwrite its own input without `--force`; a missing input file exits `2` with a hint that names `--fixture`.
+- **`--describe`**: `mcp`, `convert`, `weave`, `edid patch` and `license` are labelled `reversible-write`, `edid apply` and `edid restore` `privileged`; the manifest gains a `side_effects` legend and exit code `130`, and says DisplayID blocks are detected, not decoded.
+
+### Docs
+- README, SKILL.md, SECURITY.md, `llms.txt` and the Polar listing say that an override takes effect only after the display reconnects or the Mac reboots and that the confirmation timer does not test the display; the claim that an expiring timer protects a blank screen is removed. No `edid verify` command was added.
+- Footprint re-measured: the stripped release binary is 789,312 bytes (0.1.0: 645,216); `--version` cold start is unchanged (10.0 ms vs 10.2 ms median in the same run).
+
+### Tests
+- 50 tests (0.1.0: 16), passing in both the commercial and the `-DOSS_EDITION` build. New suites drive the compiled binary over pipes and a pseudo-terminal (signals, closed stdout, MCP over stdio), check VESA CVT 1.2 reference timings, and use QA fixture EDIDs under `Tests/StereoWeaveTests/Fixtures/`.
+- Pointed at the 0.1.0 binary, the 9 binary-driving tests all fail (71 assertion failures). The in-process tests use seams 0.1.0 does not have (a stub licence transport, recording override storage, an injected effective uid). The two mutations that survived the QA audit's run of the old suite now fail it: a 300 µs minimum VBI with a 4-line V sync fails the CVT reference-timing test, and installing the staged override when confirmation fails breaks 3 test classes.
+- Corrected expectations: the rollback tests used vendor `3a6c` with the XREAL fixture, whose EDID says `3a4c`; the identity check rejects that, so they now use `3a4c`. Two licence-gate tests asserted the commercial gate in the OSS build too and failed there on 0.1.0; they now assert the OSS behaviour under `#if OSS_EDITION` and are unchanged for the commercial build.
+
 ## [0.1.0] — 2026-11-20
 
 ### Added

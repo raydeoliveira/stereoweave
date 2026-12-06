@@ -1,14 +1,14 @@
 class Stereoweave < Formula
-  desc "Spatial 3D display EDID unlock, Metal stereo/lenticular weaver, MV-HEVC converter & MCP server"
+  desc "Convert MV-HEVC spatial video to side-by-side 3D and inspect EDID"
   homepage "https://github.com/raydeoliveira/stereoweave"
-  version "0.1.0"
+  version "0.2.0"
   license :cannot_represent
 
   depends_on arch: :arm64
   depends_on macos: :sonoma
 
-  url "https://github.com/raydeoliveira/stereoweave/releases/download/v0.1.0/stereoweave-0.1.0-macos-arm64.tar.gz"
-  sha256 "dc6e66732e96eae0c30e4ad4967e67141ae419a0b1660e5a435ee6f9c65cc8ac"
+  url "https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.0/stereoweave-0.2.0-macos-arm64.tar.gz"
+  sha256 "cd7ac94925ad6a5d59b5933031d1916c3615719f5780384426378c6d05225a91"
 
   def install
     bin.install "stereoweave"
@@ -16,7 +16,7 @@ class Stereoweave < Formula
   end
 
   test do
-    assert_match "stereoweave 0.1.0", shell_output("#{bin}/stereoweave --version")
+    assert_match "stereoweave 0.2.0", shell_output("#{bin}/stereoweave --version")
     describe_json = shell_output("#{bin}/stereoweave --describe")
     assert_match "\"schema_version\":1", describe_json
     assert_match "XREAL Air/One", shell_output("#{bin}/stereoweave edid inspect --fixture xreal-ar-glasses")

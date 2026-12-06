@@ -1,11 +1,11 @@
 # StereoWeave (`stereoweave`)
 
-> Native Apple Silicon macOS CLI, Metal GPU stereo/lenticular weaver, VESA EDID 1.4/CTA-861/DisplayID link-budget solver, bidirectional MV-HEVC Spatial Video converter, and stdio MCP server.
+> Native Apple Silicon macOS CLI, Metal GPU stereo/lenticular weaver, VESA EDID 1.4/CTA-861 inspector and CVT-RB2 link-budget solver, bidirectional MV-HEVC Spatial Video converter, and stdio MCP server.
 
 ## Capabilities
-- **Display & EDID Engine**: Live CoreGraphics/IOKit display probing; strict VESA EDID 1.4, CTA-861-I, HDMI 1.4 3D VSDB, and DisplayID 2.x parsing; VESA CVT-RB2 timing synthesis; HDMI TMDS/FRL, DisplayPort HBR2-UHBR20, and USB-C 2-lane/4-lane Alt-Mode bandwidth solver; surgical presets (`full-sbs-1080p`, `full-sbs-1080p-120`, `force-rgb444`, `hdmi-3d-framepack`); macOS DisplayOverride plist installation with mandatory snapshot, 15s confirmation watchdog, and automatic rollback.
+- **Display & EDID Engine**: Live CoreGraphics/IOKit display probing; strict VESA EDID 1.4, CTA-861 (data blocks merged across extension blocks) and HDMI 1.4 3D VSDB parsing, with DisplayID extension blocks detected but not decoded; VESA CVT-RB2 timing synthesis; HDMI TMDS/FRL, DisplayPort HBR2-UHBR20, and USB-C 2-lane/4-lane Alt-Mode bandwidth solver; surgical presets (`full-sbs-1080p`, `full-sbs-1080p-120`, `force-rgb444`, `hdmi-3d-framepack`); macOS DisplayOverride plist installation that checks the display identity and override provenance, snapshots the prior override, stages the new one as `.pending`, and installs it only after a typed confirmation (default 15s; a timeout or signal discards it). macOS loads an override only after display reconnect or reboot; the confirmation does not test the display.
 - **Spatial GPU & Video Engine**: Zero-dependency runtime-compiled Metal compute kernels (`full-sbs`, `half-sbs`, `tab`, `row-interlaced`, `col-interlaced`, `checkerboard`, subpixel slanted `lenticular`, Eric Dubois `dubois-anaglyph`, and `rgbd` DIBR) plus hardware VideoToolbox bidirectional Apple MV-HEVC Spatial Video transcoding.
-- **AI-Agent Native**: `--describe` JSON capability manifest, `--json` structured stdout (`schema_version: 1`), deterministic exit codes (`0..5`), non-interactive `--dry-run`, and built-in JSON-RPC 2.0 `stereoweave mcp`.
+- **AI-Agent Native**: `--describe` JSON capability manifest, `--json` structured stdout (`schema_version: 1`), deterministic exit codes (`0..5`, `130`), non-interactive `--dry-run`, and built-in JSON-RPC 2.0 `stereoweave mcp` with schema-validated tool arguments.
 
 ## Install
 - Homebrew: `brew install raydeoliveira/tap/stereoweave`

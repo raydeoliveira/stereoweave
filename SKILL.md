@@ -31,13 +31,15 @@ stereoweave --describe
    ```bash
    stereoweave edid patch --fixture xreal-ar-glasses --preset full-sbs-1080p --dry-run --json
    ```
-4. Apply with mandatory snapshot + 15s auto-revert watchdog (never pass `--yes` blindly on an untested physical display):
+4. Dry-run, then apply. The vendor/product IDs must match the plist's EDID (bytes 8-11) or apply exits 2. The override is staged as `<target>.pending` and installed only after `y` + Enter within `--confirm-timeout` seconds; a timeout, refusal or signal discards it. macOS loads an installed override only after the display reconnects or the Mac reboots: the confirmation does not test the display, so never pass `--yes` blindly for an untested physical display.
    ```bash
-   stereoweave edid apply override.plist --display-vendor 3a6c --display-product 0574 --confirm-timeout 15 --json
+   stereoweave edid apply override.plist --display-vendor 3a4c --display-product 0574 --dry-run --json
+   stereoweave edid apply override.plist --display-vendor 3a4c --display-product 0574 --confirm-timeout 15 --json
    ```
-5. Restore prior state at any time (always free, zero license required):
+5. Restore the pre-StereoWeave state at any time (always free). Preview with `--dry-run` (`plannedAction` is `write-back`, `delete` or `none`; `removedOverride` and `restoredFromSnapshot` stay `false` because nothing changes); restore refuses (exit 2) to delete or replace an override whose sha256 StereoWeave did not record unless `--force`:
    ```bash
-   stereoweave edid restore --display-vendor 3a6c --display-product 0574 --json
+   stereoweave edid restore --display-vendor 3a4c --display-product 0574 --dry-run --json
+   stereoweave edid restore --display-vendor 3a4c --display-product 0574 --json
    ```
 
 ## Spatial 3D Media & Metal GPU Weaving
@@ -51,7 +53,7 @@ stereoweave --describe
   ```
 
 ## Native MCP Mode
-Run `stereoweave mcp` over stdio (JSON-RPC 2.0) to call `probe_displays`, `inspect_edid`, `solve_link_budget`, `patch_edid`, `weave_frame`, and `convert_spatial_media`.
+Run `stereoweave mcp` over stdio (JSON-RPC 2.0, batches supported) to call `probe_displays`, `inspect_edid`, `solve_link_budget`, `patch_edid`, `weave_frame`, and `convert_spatial_media`. Arguments are checked against each tool's `inputSchema` (`additionalProperties: false`): unknown, missing, wrongly typed or non-integral values return `isError: true` with a `{"ok":false,"code","message","hint"}` envelope.
 
 ## Exit Codes
-- `0` ok | `1` runtime/rollback | `2` usage/validation/bandwidth | `3` hardware unavailable | `4` permission/symlink denied | `5` Pro license required (`stereoweave license activate --key <KEY>`) | `130` interrupted after automatic rollback cleanup
+- `0` ok | `1` runtime error, unconfirmed override (nothing installed), closed stdout | `2` usage/validation/bandwidth, display-identity or provenance mismatch, unsafe output path | `3` hardware unavailable | `4` permission/symlink denied | `5` Pro license required (`stereoweave license activate --key <KEY>`) | `130` interrupted by a signal after cleanup (staged override or partial video removed)
