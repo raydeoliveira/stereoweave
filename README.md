@@ -1,74 +1,69 @@
 # StereoWeave
 
-> **Product Hub:** [raymonddeoliveira.com/software](https://www.raymonddeoliveira.com/software#stereoweave) · **Buy StereoWeave Pro ($29):** [Polar Checkout](https://buy.polar.sh/polar_cl_MrcR0NZr2XlxyaOUb0Mb1LfcYkpRB95tdMtpr1Okyyf) · **4-CLI Bundle ($49, save $57):** [Bundle Checkout](https://buy.polar.sh/polar_cl_KTtCY3iQC4bzjqp93aC6LCog8UZqzZzuDgkAs3BvF74) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/stereoweave) · **Free Core:** `brew tap raydeoliveira/tap && brew install stereoweave`
+> **Product Hub:** [raymonddeoliveira.com/software#stereoweave](https://www.raymonddeoliveira.com/software#stereoweave) · **Releases:** [GitHub Releases](https://github.com/raydeoliveira/stereoweave/releases) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/stereoweave) · **Official MCP Registry:** [io.github.raydeoliveira/stereoweave](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fstereoweave/versions/latest) · **Skill:** `npx skills add raydeoliveira/stereoweave`
 
-Native Apple Silicon macOS CLI and MCP server that audits and patches VESA EDID 1.4 / CTA-861 display overrides for 3D monitors, AR glasses, 3D projectors, and 4K OLEDs, weaves stereo/lenticular frames on Metal, and converts Apple MV-HEVC Spatial Video bidirectionally via VideoToolbox — in a single **645 KB** zero-dependency binary.
+Native Apple Silicon macOS CLI and MCP server that audits and patches VESA EDID 1.4 / CTA-861 display overrides for 3D monitors, AR glasses, 3D projectors, and 4K OLEDs, weaves stereo/lenticular frames on Metal, and converts Apple MV-HEVC Spatial Video bidirectionally via VideoToolbox — in a single **~771 KB** zero-dependency binary.
 
-## Try Free Without Attached Hardware
+## Footprint
 
-```bash
-brew install raydeoliveira/tap/stereoweave
-stereoweave edid budget --width 3840 --height 1080 --hz 60 --link usbc-4lane --json
-```
-
-Returns `"requiredGbps":6.271`, `"linkCapacityGbps":25.92`, and `"fits":true` for Full-SBS 3840×1080@60 Hz over 4-lane USB-C.
-
-## Measured Footprint
-
-Measured on Apple M4 Max (`arm64-apple-macos14.0`, Swift 6.4.2):
+Measured for v0.2.0 on Apple M4 Max (`arm64-apple-macos14.0`, Swift 6.4.2):
 
 | Metric | Measured Value |
 |---|---|
-| Stripped binary (`arm64`) | `645,216 bytes` (`630 KB`) |
-| Compressed release tarball | `253,290 bytes` (`247 KB`, includes binary + docs + MCP manifest) |
+| Stripped release binary (`arm64`) | `~771 KiB` |
+| Compressed release tarball | `~305 KiB` |
 | External dependencies | `0` (Apple system frameworks only; no FFmpeg, no Python) |
-| Cold-start `--version` latency (15 runs) | `7.90 ms` median (`7.18–9.10 ms`) |
-| Automated test suite (16 tests) | `1.07 s` (includes live Metal GPU & VideoToolbox MV-HEVC) |
+| Automated test suite | `50` tests (Metal, VideoToolbox, PTY confirmation, and signal E2E) |
 
 ## What It Does / What It Does Not Do
 
 | Capability | Status | Tier |
 |---|---|---|
 | Live macOS CoreGraphics + IOKit display/EDID probe (`probe`) | Included | Free |
-| VESA EDID 1.4, CTA-861, HDMI 3D VSDB & DisplayID 2.x inspection (`edid inspect`) | Included | Free |
+| VESA EDID 1.4, CTA-861 (data blocks merged across every extension block) and HDMI 3D VSDB decoding; DisplayID extension blocks are detected, not decoded (`edid inspect`) | Included | Free |
 | VESA CVT-RB2 timing synthesis & HDMI/DP/USB-C link-budget solver (`edid budget`) | Included | Free |
 | Dry-run EDID patch preview & checksum verification (`edid patch --dry-run`) | Included | Free |
 | Dubois color-preserving Red/Cyan anaglyph Metal preview (`weave --out-layout dubois-anaglyph`) | Included | Free |
-| Immediate override rollback (`edid restore`) | Included | Free |
-| Read-only stdio MCP server (`probe_displays`, `inspect_edid`, `solve_link_budget`, dry-run `patch_edid`) | Included | Free |
+| Override restore with a `--dry-run` plan; never deletes an override StereoWeave did not install unless `--force` (`edid restore`) | Included | Free |
+| Stdio MCP server: `probe_displays`, `inspect_edid`, `solve_link_budget`, dry-run `patch_edid`, and anaglyph-only `weave_frame` | Included | Free |
 | Surgical EDID binary + macOS DisplayOverride plist export (`full-sbs-1080p`, `full-sbs-1080p-120`, `force-rgb444`, `hdmi-3d-framepack`) | Included | Pro ($29) |
-| Snapshot + timed auto-revert + `SIGINT`/`SIGTERM` rollback override installer (`edid apply`) | Included | Pro ($29) |
+| Staged override installer: identity and provenance checks, snapshot, confirmation prompt, signal-safe discard (`edid apply`) | Included | Pro ($29) |
 | Full Metal GPU weaver (Full-SBS, Half-SBS unsqueeze, TAB, Row/Col Interlaced, Checkerboard, Slanted Subpixel Lenticular, RGB-D DIBR) | Included | Pro ($29) |
 | Bidirectional hardware VideoToolbox MV-HEVC Spatial Video <-> 3D stereo video transcoding with audio pass-through (`convert`) | Included | Pro ($29) |
 
 **Explicit Non-Goals & Current Verification Limits:**
-- **macOS Apple Silicon (`arm64`, macOS 14+) only.** Windows and Linux binaries are not built in v0.1.0.
-- **No kernel extensions, SIP disabling, or game-engine DLL injection.** Display overrides use Apple's standard `/Library/Displays/Contents/Resources/Overrides` plist path (requires `sudo` when targeting the system directory, and display reconnect or reboot for WindowServer reload).
-- **Hardware testing disclosure:** CoreGraphics/IOKit probing, Metal GPU pixel-oracle rendering across all 8 layouts + RGB-D DIBR, VideoToolbox bidirectional MV-HEVC <-> Full-SBS transcoding, symlink/signal rollback, and loopback HTTP Polar.sh licensing were all executed and verified on real Apple M4 Max hardware. Physical external AR glasses (XREAL/VITURE/Rokid), lenticular monitors (Samsung Odyssey 3D / Acer SpatialLabs), and 3D projectors have **not** yet been visually verified on physical units — EDID transformations are verified against VESA EDID 1.4 / CTA-861 binary fixtures and strict checksum re-parsing.
+- **macOS Apple Silicon (`arm64`, macOS 14+) only.** Windows and Linux binaries are not built in v0.2.0.
+- **No kernel extensions, SIP disabling, or game-engine DLL injection.** Display overrides use Apple's standard `/Library/Displays/Contents/Resources/Overrides` plist path (requires `sudo` when targeting the system directory). macOS reads an override only when the display reconnects or the Mac reboots.
+- **No `edid verify`.** StereoWeave cannot tell whether macOS accepted an override or whether the display shows a picture with it; it only checks the file it wrote.
+- **Hardware testing disclosure:** the 50 automated tests ran on an Apple M4 Max Mac: read-only CoreGraphics/IOKit probing of the attached display, Metal GPU pixel oracles across all 8 layouts + RGB-D DIBR, VideoToolbox MV-HEVC <-> Full-SBS round trips, pseudo-terminal confirmation and signal tests against the compiled binary, and Polar.sh licensing against a loopback HTTP server and a stubbed transport. Every override test writes into a temporary directory; no override was installed for a real display. Physical AR glasses (XREAL/VITURE/Rokid), lenticular monitors (Samsung Odyssey 3D / Acer SpatialLabs), and 3D projectors have **not** been tested: EDID transformations are verified against VESA EDID 1.4 / CTA-861 binary fixtures, VESA CVT 1.2 reference timings, and strict checksum re-parsing.
 
 ## Install & Uninstall
 
 ### From Release Tarball
 ```bash
-tar -xzf stereoweave-0.1.0-macos-arm64.tar.gz
+tar -xzf stereoweave-0.2.0-macos-arm64.tar.gz
 shasum -a 256 -c SHA256SUMS.txt
-install -m 755 stereoweave-0.1.0-macos-arm64/stereoweave /usr/local/bin/stereoweave
+install -m 755 stereoweave-0.2.0-macos-arm64/stereoweave /usr/local/bin/stereoweave
 stereoweave --version
 ```
 
 ### Build From Source (Swift 6, macOS 14+)
 ```bash
+# Commercial build (Free Core + Polar.sh Pro activation):
+swift build -c release
 swift test
 
-# Open-Source Edition build (all features unlocked offline, zero network calls):
+# Open-Source Edition build (all features unlocked offline; no command needs the network):
+swift build -c release -Xswiftc -DOSS_EDITION
+swift test -Xswiftc -DOSS_EDITION
 ```
 
 ### Uninstall
 ```bash
+# If you installed a system display override, restore it first (and reconnect the display):
+sudo stereoweave edid restore --display-vendor <hex> --display-product <hex>
 rm -f /usr/local/bin/stereoweave
 rm -rf ~/.config/stereoweave
-# If you installed a system display override, restore it first:
-sudo stereoweave edid restore --display-vendor <hex> --display-product <hex>
 ```
 
 ## Quick Start
@@ -100,8 +95,9 @@ stereoweave edid budget --width 3840 --height 1080 --hz 60 --link usbc-4lane
 ```
 Real output:
 ```text
-Timing: 3840x1080@60.0Hz (261310 kHz) | PASS: 6.27 Gbps fits within usbc-4lane ceiling (25.92 Gbps, 24.2% load).
+Timing: 3840x1080@60.0Hz (261307 kHz) | PASS: 6.27 Gbps fits within usbc-4lane ceiling (25.92 Gbps, 24.2% load).
 ```
+Timings follow VESA CVT 1.2 Reduced Blanking v2 (H blank 80, V sync 8, V back porch 6, pixel clock rounded down to 1 kHz). On HDMI TMDS links (`hdmi14`, `hdmi20`) YCbCr 4:2:2 is counted at 24 bits per pixel, as HDMI carries it.
 
 Check an impossible link in machine-readable `--json` mode:
 ```bash
@@ -109,7 +105,7 @@ stereoweave edid budget --width 3840 --height 1080 --hz 120 --bpc 10 --link hdmi
 ```
 Real output:
 ```json
-{"data":{"bitsPerComponent":10,"chroma":"444","dscEnabled":false,"effectiveRequiredGbps":16.144,"fits":false,"link":"hdmi20","linkCapacityGbps":14.4,"recommendation":"FAIL: 16.14 Gbps exceeds hdmi20 ceiling (14.40 Gbps). Lower Hz, use 8bpc, or switch to a 4-lane/FRL6 cable.","requiredGbps":16.144,"timing":{"hBlank":80,"hFrontPorch":8,"hSyncWidth":32,"height":1080,"interlaced":false,"pixelClockKHz":538140,"refreshHz":120,"source":"cvt-rb2","vBlank":64,"vFrontPorch":1,"vSyncWidth":8,"width":3840},"utilizationPercent":112.1},"ok":true,"schema_version":1}
+{"data":{"bitsPerComponent":10,"chroma":"444","dscEnabled":false,"effectiveRequiredGbps":16.144,"fits":false,"link":"hdmi20","linkCapacityGbps":14.4,"recommendation":"FAIL: 16.14 Gbps exceeds hdmi20 ceiling (14.40 Gbps). Lower Hz, use 8bpc, or switch to a 4-lane/FRL6 cable.","requiredGbps":16.144,"timing":{"hBlank":80,"hFrontPorch":8,"hSyncWidth":32,"height":1080,"interlaced":false,"pixelClockKHz":538137,"refreshHz":120,"source":"cvt-rb2","vBlank":64,"vFrontPorch":50,"vSyncWidth":8,"width":3840},"utilizationPercent":112.1},"ok":true,"schema_version":1}
 ```
 
 ### 3. Dry-Run Patch, Metal Weave, MV-HEVC Convert & AI Agent MCP
@@ -124,7 +120,7 @@ npx skills add raydeoliveira/stereoweave
 # Preview Full-SBS 3840x1080@60Hz EDID patch with checksum verification (Free):
 stereoweave edid patch --fixture xreal-ar-glasses --preset full-sbs-1080p --dry-run --json
 
-# Activate Pro license via Polar.sh (validates once, 14-day offline grace, zero telemetry):
+# Activate Pro license via Polar.sh (one activation per Mac, 14-day offline grace, no telemetry):
 stereoweave license activate --key <YOUR_POLAR_KEY>
 
 # Weave stereo image pair into slanted subpixel lenticular output on Metal GPU (Pro):
@@ -137,45 +133,46 @@ stereoweave convert --input spatial.mov --in-layout mv-hevc --out-layout full-sb
 stereoweave mcp
 ```
 
+`convert` checks `--output` before it encodes anything: an empty path, a directory or symbolic link, a path whose parent does not exist, or the input file itself (the same path, or the same device and inode under another name such as a hard link) exits `2` and nothing is touched. It encodes into a hidden `.stereoweave-<UUID>.<ext>` file beside the output and renames it onto `--output` when done, replacing an existing regular file in one step. `SIGINT`, `SIGTERM` or `SIGHUP` cancels the encode, deletes the hidden file, and exits `130`.
+
 ## Safety & Rollback
 
-Every display override mutation enforces the 6-stage safety chain:
-1. **Validate**: Parses target plist + embedded `IODisplayEDID` bytes and verifies every 128-byte VESA checksum before touching disk. Refuses symbolic links (`lstat`).
-2. **Dry-Run**: Pass `--dry-run` to validate without writing any file.
-3. **Non-TTY Guard**: Refuses to mutate disk when stdin is not an interactive TTY unless `--yes` is explicitly supplied.
-4. **Snapshot**: Copies any existing override file atomically to `~/.config/stereoweave/snapshots/` (or `--snapshot-dir`) before overwriting.
-5. **Timed + Signal-Safe Auto-Revert**: Writes atomically, verifies byte-for-byte readback, then waits `--confirm-timeout` seconds (default `15s`) for `y` + Enter. If the screen goes blank, the timer expires, or `SIGINT`/`SIGTERM` (`Ctrl-C`) arrives, StereoWeave immediately restores the prior file (or deletes the new override if none existed).
-6. **Instant Manual Restore**: `stereoweave edid restore --display-vendor <hex> --display-product <hex>` is always unlocked on the Free tier.
+**What an override does, and when:** `edid apply` installs one file, `<override-dir>/DisplayVendorID-<vendor>/DisplayProductID-<product>`. macOS reads it only when the display reconnects or the Mac reboots, so installing it changes nothing on screen, and the confirmation prompt does not test the display. If the display misbehaves after the reconnect, run `stereoweave edid restore` (from another display or over SSH) and reconnect again.
+
+`edid apply` runs these checks and steps, in order:
+1. **Validate**: parses the plist and its `IODisplayEDID` bytes, verifies every 128-byte VESA checksum, and requires EDID bytes 8-11 and the plist's `DisplayVendorID` / `DisplayProductID` to match `--display-vendor` / `--display-product` (1-4 hex digits each). A mismatch exits `2`. Symbolic links are refused (`lstat`).
+2. **Provenance**: StereoWeave records the sha256 of the override it installed and of the file it replaced (`snapshot_v<vendor>_p<product>.json` beside the snapshot). When the live override matches neither, `apply` and `restore` refuse with exit `2` unless `--force`.
+3. **Dry run**: `--dry-run` (on `apply` and `restore`) reports the plan and writes nothing. In `restore --json` output, `plannedAction` names the plan (`write-back`, `delete` or `none`), while `restoredFromSnapshot` and `removedOverride` report what happened, so both stay `false` on a dry run.
+4. **Non-TTY guard**: without a terminal on stdin, `apply` refuses unless `--yes` is supplied.
+5. **Staged install**: the new override is written to `<target>.pending` and read back byte-for-byte. It is renamed over the target only after you type `y` + Enter within `--confirm-timeout` seconds (default `15`). A timeout, any other answer, a prompt that cannot be written, or `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT` deletes the pending file and leaves the installed override as it was (exit `1` for a timeout or refusal, `130` for a signal). With `--yes` there is no prompt, but the signal check still runs right before the rename: a signal caught while staging or writing the snapshot discards the pending file, removes a snapshot that attempt created, and exits `130`. `SIGPIPE` is ignored. A `SIGKILL` can leave only the `.pending` file beside an unchanged override; the next `apply` overwrites it and `restore` deletes it.
+6. **Snapshot**: on the first confirmed apply, the override that existed before StereoWeave is copied to `~/.config/stereoweave/snapshots/` (or `--snapshot-dir`). Later applies keep that first snapshot until `edid restore` consumes it. Under `sudo`, `~` is the invoking user's home (from `SUDO_UID`), and every directory and file StereoWeave creates there (snapshot directory, snapshot, provenance record, licence cache, including a missing `~/.config`) is handed back to that user with `lchown`, so later runs without `sudo` can update them. The system override itself stays root's. Tests check the home lookup with an injected effective uid and the hand-back with a stand-in for `lchown` that records each call; the suite never runs as root, so no real `sudo` run has been tested.
+7. **Restore**: `stereoweave edid restore --display-vendor <hex> --display-product <hex>` writes the snapshot back, or deletes StereoWeave's override when none existed before. It is free on every tier.
+
+Real output with `--override-dir "$D/Overrides" --snapshot-dir "$D/snaps"` (abbreviated below as `$DIRS`; `$D` is a temporary directory). First a dry run, then a restore over an override that another tool put there:
+```text
+$ stereoweave edid apply glasses.plist --display-vendor 3a4c --display-product 0574 $DIRS --dry-run
+Dry run: plist, EDID checksums, display identity and override provenance verified; would stage DisplayProductID-574.pending and install it only after confirmation. Zero files modified. [$D/Overrides/DisplayVendorID-3a4c/DisplayProductID-574]
+$ stereoweave edid restore --display-vendor 3a4c --display-product 0574 $DIRS
+error [INVALID_USAGE]: $D/Overrides/DisplayVendorID-3a4c/DisplayProductID-574 was not installed by StereoWeave (no provenance record, no snapshot); refusing to delete it.
+hint: Remove it yourself if it is unwanted, or pass --force to delete it.
+```
 
 ## Exit Codes & CLI Contract
 
-Every command accepts `--json` and emits `{"schema_version":1,"ok":true|false,"data":...,"error":...}` to `stdout` (diagnostics only on `stderr`). Run `stereoweave --describe` for the full machine-readable capability manifest or `stereoweave --help` for full usage.
+Every command accepts `--json` and emits `{"schema_version":1,"ok":true|false,"data":...,"error":...}` to `stdout` (diagnostics only on `stderr`). Run `stereoweave --describe` for the machine-readable capability manifest (commands, `side_effects` legend, exit codes) or `stereoweave --help [--json]` for full usage. The MCP server validates every `tools/call` against the tool's `inputSchema`: unknown, missing, wrongly typed or non-integral arguments come back as `isError: true` with the same error envelope.
 
 | Exit Code | Meaning |
 |---|---|
 | `0` | Success (`"ok": true`) |
-| `1` | Runtime error, media/GPU failure, or auto-rollback triggered |
-| `2` | Invalid CLI usage, invalid EDID/checksum, or link bandwidth exceeded on patch |
+| `1` | Runtime error, media/GPU failure, an override that was not confirmed (nothing installed), or a closed/broken `stdout` |
+| `2` | Invalid CLI usage, invalid EDID/checksum, display-identity or provenance mismatch, unsafe output path, or link bandwidth exceeded on patch |
 | `3` | Hardware unavailable (no displays or Metal GPU) |
 | `4` | Permission denied, read-only volume, or symbolic link rejected |
 | `5` | Pro license required or invalid/expired Polar.sh license key |
-| `130` | Interrupted by `SIGINT`/`SIGTERM` after automatic rollback cleanup |
+| `130` | Interrupted by a signal after cleanup: the `edid apply` confirmation (staged override discarded), `convert` (hidden temp file removed), or `mcp` while `convert_spatial_media` runs (after its reply) |
 
 ## License & Support
 
-- Commercial binary distribution is licensed under [LICENSE](COMMERCIAL_LICENSE.md) (Free Core + $29 one-time Perpetual Pro license via Polar.sh, valid for up to 3 personal Macs, offline-capable with zero telemetry).
+- Commercial binary distribution is licensed under [LICENSE](LICENSE) (Free Core + $29 one-time Perpetual Pro license via Polar.sh, valid for up to 3 personal Macs, offline-capable with zero telemetry). Re-running `license activate` with the key already active on a Mac revalidates that activation instead of using another one.
 - Security & vulnerability disclosure: [SECURITY.md](SECURITY.md).
 - AI Agent integration docs: [SKILL.md](SKILL.md) and [server.json](server.json).
-
-## Install (Commercial Free Core + Pro $29)
-
-```bash
-brew tap raydeoliveira/tap
-brew install stereoweave
-```
-
-- **MCP Clients (One-Click `.mcpb`)**: Download `stereoweave-0.1.0-macos-arm64.mcpb` from [GitHub Releases](https://github.com/raydeoliveira/stereoweave/releases/tag/v0.1.0).
-- **Pro License ($29, or $49 Complete 4-Tool Spatial Wedge Bundle)**: Purchase at [https://polar.sh/raymond-de-oliveira](https://polar.sh/raymond-de-oliveira) and activate via `stereoweave license activate --key <YOUR-KEY>`.
-- **Distribution Notice**: This public repository hosts official documentation, AI-agent `SKILL.md` / `server.json` manifests, and signed commercial release archives. Source code is maintained privately.
-
-Documentation, packaging manifests, Dockerfiles, and skill files in this public distribution repository are licensed under the [MIT License](LICENSE). Compiled release binaries, private source code, and hosted Pro/API services remain proprietary under [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
