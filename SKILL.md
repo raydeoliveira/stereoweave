@@ -3,7 +3,8 @@ name: stereoweave
 description: >-
   Unlocks 3D display modes, AR glasses Full-SBS 3840x1080 timings, RGB 4:4:4 OLED fixes,
   Apple Silicon Metal stereo/lenticular weaving, and bidirectional Apple MV-HEVC Spatial Video
-  transcoding via the `stereoweave` CLI and built-in MCP server on macOS. Use when diagnosing
+  transcoding via the `stereoweave` CLI and built-in MCP server on macOS; display probing and the
+  EDID tools also run on Linux x86_64. Use when diagnosing
   external displays, solving HDMI/DP/USB-C link budgets, patching EDID overrides safely, or
   converting 3D/spatial images and videos.
 ---

@@ -58,6 +58,6 @@ macOS on Apple Silicon routinely hides `3840x1080` Full-SBS modes on AR glasses,
 ## Seller Launch Checklist (5 Minutes on Polar.sh)
 1. Create organization `raydeoliveira` on `polar.sh` (or rebuild with your Polar Organization UUID in `PolarLicenseAdapter.defaultOrganizationID`; the `STEREOWEAVE_POLAR_ORG_ID` override is compiled only into debug and OSS builds).
 2. Create product **StereoWeave Pro** ($29 one-time).
-3. Attach Benefit 1 (**Downloadables**): upload `dist/stereoweave-0.2.0-macos-arm64.tar.gz` and `dist/SHA256SUMS.txt`.
+3. Attach Benefit 1 (**Downloadables**): upload `dist/stereoweave-0.2.1-macos-arm64.tar.gz` and `dist/SHA256SUMS.txt`.
 4. Attach Benefit 2 (**License Keys**): prefix `SW3D`, max `3` activations, no expiration.
 5. (Optional for Gatekeeper warning-free installs): Export Apple Developer ID cert & run `CODESIGN_IDENTITY="Developer ID Application: ..." NOTARY_PROFILE="notarytool-profile" bash scripts/package_release.sh`.

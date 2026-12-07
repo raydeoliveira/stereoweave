@@ -2,52 +2,78 @@
 
 > **Product Hub:** [raymonddeoliveira.com/software#stereoweave](https://www.raymonddeoliveira.com/software#stereoweave) · **Releases:** [GitHub Releases](https://github.com/raydeoliveira/stereoweave/releases) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/stereoweave) · **Official MCP Registry:** [io.github.raydeoliveira/stereoweave](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fstereoweave/versions/latest) · **Skill:** `npx skills add raydeoliveira/stereoweave`
 
-Native Apple Silicon macOS CLI and MCP server that audits and patches VESA EDID 1.4 / CTA-861 display overrides for 3D monitors, AR glasses, 3D projectors, and 4K OLEDs, weaves stereo/lenticular frames on Metal, and converts Apple MV-HEVC Spatial Video bidirectionally via VideoToolbox — in a single **~771 KB** zero-dependency binary.
+CLI and MCP server that audits and patches VESA EDID 1.4 / CTA-861 display overrides for 3D monitors, AR glasses, 3D projectors, and 4K OLEDs, weaves stereo/lenticular frames on Metal, and converts Apple MV-HEVC Spatial Video bidirectionally via VideoToolbox. The macOS build for Apple Silicon is a single **~793 KB** zero-dependency binary. The Linux x86_64 build (**~59 MB** with the Swift runtime linked in; glibc 2.35+ and libcurl 4) probes displays and inspects, budgets and patches EDIDs; it has no Metal weaver or VideoToolbox converter and does not install display overrides.
 
 ## Footprint
 
-Measured for v0.2.0 on Apple M4 Max (`arm64-apple-macos14.0`, Swift 6.4.2):
+Measured for v0.2.1 on Apple M4 Max (`arm64-apple-macos14.0`, Swift 6.4.2); the Linux build comes from CI on Ubuntu 22.04 with Swift 6.4.3:
 
 | Metric | Measured Value |
 |---|---|
-| Stripped release binary (`arm64`) | `~771 KiB` |
-| Compressed release tarball | `~305 KiB` |
-| External dependencies | `0` (Apple system frameworks only; no FFmpeg, no Python) |
-| Automated test suite | `50` tests (Metal, VideoToolbox, PTY confirmation, and signal E2E) |
+| Stripped release binary (`arm64`) | `~793 KiB` |
+| Compressed release tarball | `~320 KiB` |
+| Linux x86_64 binary / tarball | `~59 MB` / `~22.7 MB` |
+| External dependencies | `0` on macOS (Apple system frameworks only; no FFmpeg, no Python); glibc 2.35+ and libcurl 4 on Linux |
+| Automated test suite | `63` tests on macOS (Metal, VideoToolbox, PTY confirmation, and signal E2E); `55` run on Linux |
 
 ## What It Does / What It Does Not Do
 
 | Capability | Status | Tier |
 |---|---|---|
-| Live macOS CoreGraphics + IOKit display/EDID probe (`probe`) | Included | Free |
+| Live display/EDID probe (`probe`): CoreGraphics + IOKit on macOS, `/sys/class/drm` on Linux | Included | Free |
 | VESA EDID 1.4, CTA-861 (data blocks merged across every extension block) and HDMI 3D VSDB decoding; DisplayID extension blocks are detected, not decoded (`edid inspect`) | Included | Free |
 | VESA CVT-RB2 timing synthesis & HDMI/DP/USB-C link-budget solver (`edid budget`) | Included | Free |
 | Dry-run EDID patch preview & checksum verification (`edid patch --dry-run`) | Included | Free |
-| Dubois color-preserving Red/Cyan anaglyph Metal preview (`weave --out-layout dubois-anaglyph`) | Included | Free |
+| Dubois color-preserving Red/Cyan anaglyph Metal preview (`weave --out-layout dubois-anaglyph`; macOS) | Included | Free |
 | Override restore with a `--dry-run` plan; never deletes an override StereoWeave did not install unless `--force` (`edid restore`) | Included | Free |
 | Stdio MCP server: `probe_displays`, `inspect_edid`, `solve_link_budget`, dry-run `patch_edid`, and anaglyph-only `weave_frame` | Included | Free |
 | Surgical EDID binary + macOS DisplayOverride plist export (`full-sbs-1080p`, `full-sbs-1080p-120`, `force-rgb444`, `hdmi-3d-framepack`) | Included | Pro ($29) |
-| Staged override installer: identity and provenance checks, snapshot, confirmation prompt, signal-safe discard (`edid apply`) | Included | Pro ($29) |
-| Full Metal GPU weaver (Full-SBS, Half-SBS unsqueeze, TAB, Row/Col Interlaced, Checkerboard, Slanted Subpixel Lenticular, RGB-D DIBR) | Included | Pro ($29) |
-| Bidirectional hardware VideoToolbox MV-HEVC Spatial Video <-> 3D stereo video transcoding with audio pass-through (`convert`) | Included | Pro ($29) |
+| Staged override installer: identity and provenance checks, snapshot, confirmation prompt, signal-safe discard (`edid apply`; macOS) | Included | Pro ($29) |
+| Full Metal GPU weaver (Full-SBS, Half-SBS unsqueeze, TAB, Row/Col Interlaced, Checkerboard, Slanted Subpixel Lenticular, RGB-D DIBR; macOS) | Included | Pro ($29) |
+| Bidirectional hardware VideoToolbox MV-HEVC Spatial Video <-> 3D stereo video transcoding with audio pass-through (`convert`; macOS) | Included | Pro ($29) |
 
 **Explicit Non-Goals & Current Verification Limits:**
-- **macOS Apple Silicon (`arm64`, macOS 14+) only.** Windows and Linux binaries are not built in v0.2.0.
+- **Release binaries for macOS Apple Silicon (`arm64`, macOS 14+) and Linux x86_64 (glibc 2.35+); no Windows build.** On Linux, `weave` and `convert` exit `3` (no Metal or VideoToolbox), and so do the MCP `weave_frame` and `convert_spatial_media` tools. Linux does not read macOS override files, so there `edid apply` and `edid restore` exit `3` unless `--override-dir` names a directory. To load a patched EDID on Linux, write it with `edid patch --out <name>.bin` (Pro) and use the kernel parameter `drm.edid_firmware=<connector>:edid/<name>.bin`.
 - **No kernel extensions, SIP disabling, or game-engine DLL injection.** Display overrides use Apple's standard `/Library/Displays/Contents/Resources/Overrides` plist path (requires `sudo` when targeting the system directory). macOS reads an override only when the display reconnects or the Mac reboots.
 - **No `edid verify`.** StereoWeave cannot tell whether macOS accepted an override or whether the display shows a picture with it; it only checks the file it wrote.
-- **Hardware testing disclosure:** the 50 automated tests ran on an Apple M4 Max Mac: read-only CoreGraphics/IOKit probing of the attached display, Metal GPU pixel oracles across all 8 layouts + RGB-D DIBR, VideoToolbox MV-HEVC <-> Full-SBS round trips, pseudo-terminal confirmation and signal tests against the compiled binary, and Polar.sh licensing against a loopback HTTP server and a stubbed transport. Every override test writes into a temporary directory; no override was installed for a real display. Physical AR glasses (XREAL/VITURE/Rokid), lenticular monitors (Samsung Odyssey 3D / Acer SpatialLabs), and 3D projectors have **not** been tested: EDID transformations are verified against VESA EDID 1.4 / CTA-861 binary fixtures, VESA CVT 1.2 reference timings, and strict checksum re-parsing.
+- **Hardware testing disclosure:** the 63 automated tests ran on an Apple M4 Max Mac: read-only CoreGraphics/IOKit probing of the attached display, Metal GPU pixel oracles across all 8 layouts + RGB-D DIBR, VideoToolbox MV-HEVC <-> Full-SBS round trips, pseudo-terminal confirmation and signal tests against the compiled binary, and Polar.sh licensing against a loopback HTTP server and a stubbed transport. Every override test writes into a temporary directory; no override was installed for a real display. Physical AR glasses (XREAL/VITURE/Rokid), lenticular monitors (Samsung Odyssey 3D / Acer SpatialLabs), and 3D projectors have **not** been tested: EDID transformations are verified against VESA EDID 1.4 / CTA-861 binary fixtures, VESA CVT 1.2 reference timings, and strict checksum re-parsing. On Linux, 55 of the tests ran in GitHub Actions on Ubuntu 22.04 (the Metal and VideoToolbox suites are macOS-only). There `probe` was tested against fixture `/sys/class/drm` trees, not a physical display, and `--version` plus an MCP session ran from the release archive in `debian:bookworm-slim` as user `nobody`.
 
 ## Install & Uninstall
 
-### From Release Tarball
+The Homebrew package installs the macOS build on Apple Silicon with macOS Sonoma (14) or later, and the Linux build on x86_64 Linux with glibc 2.35 or later.
+
+```sh
+brew install raydeoliveira/tap/stereoweave
+stereoweave edid inspect --fixture xreal-ar-glasses
+```
+
+The release page provides the macOS and Linux archives, the MCP bundle and SHA-256 checksums. [Version 0.2.1 downloads](https://github.com/raydeoliveira/stereoweave/releases/tag/v0.2.1)
+
+### macOS Release Tarball
 ```bash
-tar -xzf stereoweave-0.2.0-macos-arm64.tar.gz
-shasum -a 256 -c SHA256SUMS.txt
-install -m 755 stereoweave-0.2.0-macos-arm64/stereoweave /usr/local/bin/stereoweave
+shasum -a 256 --ignore-missing -c SHA256SUMS.txt
+tar -xzf stereoweave-0.2.1-macos-arm64.tar.gz
+install -m 755 stereoweave-0.2.1-macos-arm64/stereoweave /usr/local/bin/stereoweave
 stereoweave --version
 ```
 
-### Build From Source (Swift 6, macOS 14+)
+### Linux (x86_64)
+
+The Linux build needs glibc 2.35 or later (Ubuntu 22.04+, Debian 12+) and libcurl 4. `probe` reads `/sys/class/drm`; `edid inspect`, `edid budget`, `edid patch`, `license` and `mcp` work as on macOS; `weave` and `convert` exit `3`.
+
+```sh
+sudo apt-get install -y libcurl4   # Debian and Ubuntu
+curl -fLO https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.1/stereoweave-0.2.1-linux-x86_64.tar.gz
+curl -fLO https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.1/SHA256SUMS.txt
+sha256sum --ignore-missing -c SHA256SUMS.txt
+tar -xzf stereoweave-0.2.1-linux-x86_64.tar.gz
+sudo install -m 0755 stereoweave-0.2.1-linux-x86_64/stereoweave /usr/local/bin/stereoweave
+stereoweave probe --json
+```
+
+To run the MCP server in a container, build the repository's [Dockerfile](https://github.com/raydeoliveira/stereoweave/blob/main/Dockerfile) with `docker build --platform linux/amd64 -t stereoweave .` and start it with `docker run -i --rm stereoweave`. It runs `stereoweave mcp` as user `nobody` in `debian:bookworm-slim`.
+
+### Build From Source (Swift 6.1+; macOS 14+, or Linux with `libcurl4-openssl-dev` installed)
 ```bash
 # Commercial build (Free Core + Polar.sh Pro activation):
 swift build -c release
@@ -62,7 +88,8 @@ swift test -Xswiftc -DOSS_EDITION
 ```bash
 # If you installed a system display override, restore it first (and reconnect the display):
 sudo stereoweave edid restore --display-vendor <hex> --display-product <hex>
-rm -f /usr/local/bin/stereoweave
+brew uninstall stereoweave        # if installed with Homebrew
+rm -f /usr/local/bin/stereoweave  # if installed from a tarball
 rm -rf ~/.config/stereoweave
 ```
 
@@ -166,13 +193,13 @@ Every command accepts `--json` and emits `{"schema_version":1,"ok":true|false,"d
 | `0` | Success (`"ok": true`) |
 | `1` | Runtime error, media/GPU failure, an override that was not confirmed (nothing installed), or a closed/broken `stdout` |
 | `2` | Invalid CLI usage, invalid EDID/checksum, display-identity or provenance mismatch, unsafe output path, or link bandwidth exceeded on patch |
-| `3` | Hardware unavailable (no displays or Metal GPU) |
+| `3` | Hardware unavailable: no connected display or Metal GPU; on Linux also `weave`, `convert`, and `edid apply`/`restore` without `--override-dir` |
 | `4` | Permission denied, read-only volume, or symbolic link rejected |
 | `5` | Pro license required or invalid/expired Polar.sh license key |
 | `130` | Interrupted by a signal after cleanup: the `edid apply` confirmation (staged override discarded), `convert` (hidden temp file removed), or `mcp` while `convert_spatial_media` runs (after its reply) |
 
 ## License & Support
 
-- Commercial binary distribution: Free Core + $29 one-time Perpetual Pro license via Polar.sh, valid for up to 3 personal Macs, offline-capable with zero telemetry. The commercial licence is `COMMERCIAL_LICENSE.md` in the public GitHub repository, where `LICENSE` is the MIT licence for the documentation, manifests and skill files. Re-running `license activate` with the key already active on a Mac revalidates that activation instead of using another one.
+- Commercial binary distribution: Free Core + $29 one-time Perpetual Pro license via Polar.sh, valid for up to 3 personal Macs, offline-capable with zero telemetry. The licence's Pro grant names Apple Silicon Macs; on Linux it covers the Free Core features. The commercial licence is `COMMERCIAL_LICENSE.md` in the public GitHub repository, where `LICENSE` is the MIT licence for the documentation, manifests, Dockerfile and skill files. Re-running `license activate` with the key already active on a Mac revalidates that activation instead of using another one.
 - Security & vulnerability disclosure: [SECURITY.md](SECURITY.md).
 - AI Agent integration docs: [SKILL.md](SKILL.md) and [server.json](server.json).

@@ -2,6 +2,25 @@
 
 All notable changes to StereoWeave are documented in this file.
 
+## [0.2.1] — 2026-12-07
+
+### Added
+- Linux x86_64 build, `stereoweave-0.2.1-linux-x86_64.tar.gz`, compiled on Ubuntu 22.04 with Swift 6.4.3 and the Swift runtime linked in. It needs glibc 2.35 or newer and libcurl 4 (`libcurl4` on Debian and Ubuntu). Before release, `--version` and an MCP `initialize` + `tools/list` run from the archive in `debian:bookworm-slim` as user `nobody`.
+- On Linux, `probe` lists connected displays from `/sys/class/drm`, with the EDID each connector exposes, and exits `3` when none is connected. `edid inspect`, `edid budget`, `edid patch`, `license` and `mcp` behave as on macOS.
+
+### Not available on Linux
+- `weave` and `convert` need Metal and VideoToolbox. On Linux they exit `3` (`HARDWARE_UNAVAILABLE`) before any licence or file check, and the MCP `weave_frame` and `convert_spatial_media` tools return the same error.
+- Linux does not read macOS display override files. There `edid apply` and `edid restore` exit `3` unless `--override-dir` names a directory, for example to stage files for a Mac. To load a patched EDID on Linux, write it with `edid patch --out <name>.bin` (Pro) and use the kernel parameter `drm.edid_firmware=`.
+- Each of these errors has its own hint naming what does work (an Apple Silicon Mac for `weave` and `convert`; `--override-dir`, or `edid patch --out` with `drm.edid_firmware=`, for overrides) instead of the generic "connect a display or pass --fixture" hint, which cannot help there.
+
+### Changed
+- The MCP `convert_spatial_media` tool reports a missing VideoToolbox pipeline before it checks the licence, as `weave_frame` already did. On macOS the pipeline is always present, so replies there do not change.
+- EDID fingerprints use a bundled SHA-256 instead of CryptoKit, which Linux does not have. It matches the FIPS 180-4 test vectors and, on macOS, CryptoKit for every input length from 0 to 300 bytes.
+- One helper tells JSON and plist booleans from numbers on both platforms (Linux Foundation can return a Swift `Bool` where macOS returns an `NSNumber`). The answers on macOS do not change.
+- On Linux the licence activation label sent to Polar.sh is `stereoweave-linux`. On macOS it is still the computer's name.
+- `--version --json` and `--describe` report the build's platform (`macos-arm64` or `linux-x86_64`), and the `--describe` summaries of `probe`, `edid apply`, `weave` and `convert` say what each does on Linux.
+- The test suite builds and runs on Linux: 55 tests (63 on macOS; the Metal and VideoToolbox suites are macOS-only).
+
 ## [0.2.0] — 2026-12-06
 
 Fixes from an independent QA audit. Each change below has a regression test; the 0.1.0 figures in parentheses come from running the 0.1.0 binary.
