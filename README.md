@@ -173,6 +173,6 @@ Every command accepts `--json` and emits `{"schema_version":1,"ok":true|false,"d
 
 ## License & Support
 
-- Commercial binary distribution is licensed under [LICENSE](LICENSE) (Free Core + $29 one-time Perpetual Pro license via Polar.sh, valid for up to 3 personal Macs, offline-capable with zero telemetry). Re-running `license activate` with the key already active on a Mac revalidates that activation instead of using another one.
+- Commercial binary distribution: Free Core + $29 one-time Perpetual Pro license via Polar.sh, valid for up to 3 personal Macs, offline-capable with zero telemetry. The commercial licence is `COMMERCIAL_LICENSE.md` in the public GitHub repository, where `LICENSE` is the MIT licence for the documentation, manifests and skill files. Re-running `license activate` with the key already active on a Mac revalidates that activation instead of using another one.
 - Security & vulnerability disclosure: [SECURITY.md](SECURITY.md).
 - AI Agent integration docs: [SKILL.md](SKILL.md) and [server.json](server.json).
