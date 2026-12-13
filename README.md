@@ -1,8 +1,20 @@
 # StereoWeave
 
+[![raydeoliveira/stereoweave MCP server](https://glama.ai/mcp/servers/raydeoliveira/stereoweave/badges/score.svg)](https://glama.ai/mcp/servers/raydeoliveira/stereoweave)
+
 > **Product Hub:** [raymonddeoliveira.com/software#stereoweave](https://www.raymonddeoliveira.com/software#stereoweave) · **Releases:** [GitHub Releases](https://github.com/raydeoliveira/stereoweave/releases) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/stereoweave) · **Official MCP Registry:** [io.github.raydeoliveira/stereoweave](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fstereoweave/versions/latest) · **Skill:** `npx skills add raydeoliveira/stereoweave`
 
 CLI and MCP server that audits and patches VESA EDID 1.4 / CTA-861 display overrides for 3D monitors, AR glasses, 3D projectors, and 4K OLEDs, weaves stereo/lenticular frames on Metal, and converts Apple MV-HEVC Spatial Video bidirectionally via VideoToolbox. The macOS build for Apple Silicon is a single **~793 KB** zero-dependency binary. The Linux x86_64 build (**~59 MB** with the Swift runtime linked in; glibc 2.35+ and libcurl 4) probes displays and inspects, budgets and patches EDIDs; it has no Metal weaver or VideoToolbox converter and does not install display overrides.
+
+## Try in 10 Seconds (Zero Hardware Needed)
+
+```sh
+brew install raydeoliveira/tap/stereoweave
+stereoweave edid inspect --fixture xreal-ar-glasses
+stereoweave edid budget --width 3840 --height 1080 --hz 60 --link usbc-4lane
+```
+
+Decodes the bundled `XREAL Air/One` EDID 1.4 fixture (`1920x1080@60.0Hz`, missing Full-SBS / HDMI 3D flags) and verifies `6.27 Gbps` fits `usbc-4lane` (`24.2% load`) offline. To keep the examples handy, star [StereoWeave on GitHub](https://github.com/raydeoliveira/stereoweave).
 
 ## Footprint
 
