@@ -2,6 +2,11 @@
 
 All notable changes to StereoWeave are documented in this file.
 
+## [0.2.2] — 2026-12-13
+
+### Changed
+- Upgraded `stereoweave mcp` handshake to `protocolVersion: "2025-03-26"` and published enriched tool descriptions (explicit Pro-license and Linux `HARDWARE_UNAVAILABLE` error semantics) alongside `annotations` and per-parameter descriptions/examples.
+
 ## [0.2.1] — 2026-12-07
 
 ### Added

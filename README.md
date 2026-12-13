@@ -18,7 +18,7 @@ Decodes the bundled `XREAL Air/One` EDID 1.4 fixture (`1920x1080@60.0Hz`, missin
 
 ## Footprint
 
-Measured for v0.2.1 on Apple M4 Max (`arm64-apple-macos14.0`, Swift 6.4.2); the Linux build comes from CI on Ubuntu 22.04 with Swift 6.4.3:
+Measured for v0.2.2 on Apple M4 Max (`arm64-apple-macos14.0`, Swift 6.4.2); the Linux build comes from CI on Ubuntu 22.04 with Swift 6.4.3:
 
 | Metric | Measured Value |
 |---|---|
@@ -59,13 +59,13 @@ brew install raydeoliveira/tap/stereoweave
 stereoweave edid inspect --fixture xreal-ar-glasses
 ```
 
-The release page provides the macOS and Linux archives, the MCP bundle and SHA-256 checksums. [Version 0.2.1 downloads](https://github.com/raydeoliveira/stereoweave/releases/tag/v0.2.1)
+The release page provides the macOS and Linux archives, the MCP bundle and SHA-256 checksums. [Version 0.2.2 downloads](https://github.com/raydeoliveira/stereoweave/releases/tag/v0.2.2)
 
 ### macOS Release Tarball
 ```bash
 shasum -a 256 --ignore-missing -c SHA256SUMS.txt
-tar -xzf stereoweave-0.2.1-macos-arm64.tar.gz
-install -m 755 stereoweave-0.2.1-macos-arm64/stereoweave /usr/local/bin/stereoweave
+tar -xzf stereoweave-0.2.2-macos-arm64.tar.gz
+install -m 755 stereoweave-0.2.2-macos-arm64/stereoweave /usr/local/bin/stereoweave
 stereoweave --version
 ```
 
@@ -75,11 +75,11 @@ The Linux build needs glibc 2.35 or later (Ubuntu 22.04+, Debian 12+) and libcur
 
 ```sh
 sudo apt-get install -y libcurl4   # Debian and Ubuntu
-curl -fLO https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.1/stereoweave-0.2.1-linux-x86_64.tar.gz
-curl -fLO https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.1/SHA256SUMS.txt
+curl -fLO https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.2/stereoweave-0.2.2-linux-x86_64.tar.gz
+curl -fLO https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.2/SHA256SUMS.txt
 sha256sum --ignore-missing -c SHA256SUMS.txt
-tar -xzf stereoweave-0.2.1-linux-x86_64.tar.gz
-sudo install -m 0755 stereoweave-0.2.1-linux-x86_64/stereoweave /usr/local/bin/stereoweave
+tar -xzf stereoweave-0.2.2-linux-x86_64.tar.gz
+sudo install -m 0755 stereoweave-0.2.2-linux-x86_64/stereoweave /usr/local/bin/stereoweave
 stereoweave probe --json
 ```
 
