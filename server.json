@@ -3,7 +3,7 @@
   "name": "io.github.raydeoliveira/stereoweave",
   "title": "StereoWeave",
   "description": "EDID 3D/RGB-4:4:4 link solver, macOS Metal stereo weaver, and MV-HEVC Spatial Video converter.",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "websiteUrl": "https://github.com/raydeoliveira/stereoweave",
   "repository": {
     "url": "https://github.com/raydeoliveira/stereoweave",
@@ -12,9 +12,9 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.3/stereoweave-0.2.3-macos-arm64.mcpb",
-      "version": "0.2.3",
-      "fileSha256": "389418d8b3302db0c12bc41dce348b7114531f7ec8cc3fca05ee2e54e9ed4f2e",
+      "identifier": "https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.4/stereoweave-0.2.4-macos-arm64.mcpb",
+      "version": "0.2.4",
+      "fileSha256": "f544128ad22af0b30f5000bfefc2ece55e8ddb6941a0bcc1723084f548cc9265",
       "transport": {
         "type": "stdio"
       },

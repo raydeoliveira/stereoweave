@@ -104,15 +104,15 @@ brew install raydeoliveira/tap/stereoweave
 stereoweave edid inspect --fixture xreal-ar-glasses
 ```
 
-The release page provides the macOS and Linux archives, the MCP bundle and SHA-256 checksums. [Version 0.2.3 downloads](https://github.com/raydeoliveira/stereoweave/releases/tag/v0.2.3)
+The release page provides the macOS and Linux archives, the MCP bundle and SHA-256 checksums. [Version 0.2.4 downloads](https://github.com/raydeoliveira/stereoweave/releases/tag/v0.2.4)
 
 ### macOS Release Tarball
 
 The Apple Silicon binary has an ad hoc signature. It has no Developer ID signature or Apple notarization.
 ```bash
 shasum -a 256 --ignore-missing -c SHA256SUMS.txt
-tar -xzf stereoweave-0.2.3-macos-arm64.tar.gz
-install -m 755 stereoweave-0.2.3-macos-arm64/stereoweave /usr/local/bin/stereoweave
+tar -xzf stereoweave-0.2.4-macos-arm64.tar.gz
+install -m 755 stereoweave-0.2.4-macos-arm64/stereoweave /usr/local/bin/stereoweave
 stereoweave --version
 ```
 
@@ -122,11 +122,11 @@ The Linux build needs glibc 2.35 or later (Ubuntu 22.04+, Debian 12+) and libcur
 
 ```sh
 sudo apt-get install -y libcurl4   # Debian and Ubuntu
-curl -fLO https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.3/stereoweave-0.2.3-linux-x86_64.tar.gz
-curl -fLO https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.3/SHA256SUMS.txt
+curl -fLO https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.4/stereoweave-0.2.4-linux-x86_64.tar.gz
+curl -fLO https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.4/SHA256SUMS.txt
 sha256sum --ignore-missing -c SHA256SUMS.txt
-tar -xzf stereoweave-0.2.3-linux-x86_64.tar.gz
-sudo install -m 0755 stereoweave-0.2.3-linux-x86_64/stereoweave /usr/local/bin/stereoweave
+tar -xzf stereoweave-0.2.4-linux-x86_64.tar.gz
+sudo install -m 0755 stereoweave-0.2.4-linux-x86_64/stereoweave /usr/local/bin/stereoweave
 stereoweave probe --json
 ```
 
