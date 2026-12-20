@@ -2,6 +2,13 @@
 
 All notable changes to StereoWeave are documented in this file.
 
+## [0.2.3] — 2026-12-20
+
+- Convert full-height and vertically squeezed top-and-bottom photos and movies with `full-tab` and `half-tab` on Apple Silicon. Existing `tab` commands keep their original behavior.
+- Check the frame and eye sizes for free with `weave --dry-run`, `convert --dry-run` or `dry_run: true` in either MCP media tool. This fixes an issue where `--dry-run` could still write an output file.
+- Keep the two eyes separate when expanding Half SBS. In an 8×4 red and blue PNG test, the unwanted color at both edges dropped from 64 to 0 on a scale of 0–255.
+- Try the [two-frame test movie](examples/half-tab.mov) with the [setup guide](README.md#check-a-half-tab-movie-for-3d-glasses) in English, Spanish, Brazilian Portuguese, Arabic and Simplified Chinese.
+
 ## [0.2.2] — 2026-12-13
 
 ### Changed

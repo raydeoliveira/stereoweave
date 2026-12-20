@@ -1,6 +1,6 @@
 FROM debian:bookworm-slim
-ARG STEREOWEAVE_VERSION=0.2.2
-ARG STEREOWEAVE_LINUX_SHA256=97fa39c032153296773cfc6ffb2c72ef5d554eea1dbb09cc2f51f1abdbaa9d2d
+ARG STEREOWEAVE_VERSION=0.2.3
+ARG STEREOWEAVE_LINUX_SHA256=a59f829cd2eefff588c568734f4cd461a067c0d093ceca2cc6bbd62e43394c42
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl libcurl4 \
     && curl -fsSL "https://github.com/raydeoliveira/stereoweave/releases/download/v${STEREOWEAVE_VERSION}/stereoweave-${STEREOWEAVE_VERSION}-linux-x86_64.tar.gz" -o /tmp/stereoweave.tar.gz \

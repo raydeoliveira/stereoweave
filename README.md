@@ -4,21 +4,64 @@
 
 > **Product Hub:** [raymonddeoliveira.com/software#stereoweave](https://www.raymonddeoliveira.com/software#stereoweave) · **Releases:** [GitHub Releases](https://github.com/raydeoliveira/stereoweave/releases) · **Verified MCP:** [Glama](https://glama.ai/mcp/servers/raydeoliveira/stereoweave) · **Official MCP Registry:** [io.github.raydeoliveira/stereoweave](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fstereoweave/versions/latest) · **Skill:** `npx skills add raydeoliveira/stereoweave`
 
-CLI and MCP server that audits and patches VESA EDID 1.4 / CTA-861 display overrides for 3D monitors, AR glasses, 3D projectors, and 4K OLEDs, weaves stereo/lenticular frames on Metal, and converts Apple MV-HEVC Spatial Video bidirectionally via VideoToolbox. The macOS build for Apple Silicon is a single **~793 KB** zero-dependency binary. The Linux x86_64 build (**~59 MB** with the Swift runtime linked in; glibc 2.35+ and libcurl 4) probes displays and inspects, budgets and patches EDIDs; it has no Metal weaver or VideoToolbox converter and does not install display overrides.
+StereoWeave estimates the bandwidth for a display mode and converts 3D photos and movies on Apple Silicon. On Linux x86_64, use the CLI or MCP server to inspect EDIDs and check link bandwidth.
 
-## Try in 10 Seconds (Zero Hardware Needed)
+## Check a Half TAB movie for 3D glasses
+
+On an Apple Silicon Mac running macOS 14 or later, [download the two-frame test movie](https://raw.githubusercontent.com/raydeoliveira/stereoweave/main/examples/half-tab.mov) and open Terminal in its folder. The macOS archive includes the same [half-tab.mov](examples/half-tab.mov) in `examples/`.
 
 ```sh
 brew install raydeoliveira/tap/stereoweave
+stereoweave convert --input half-tab.mov --in-layout half-tab --out-layout full-sbs --output glasses.mov --dry-run
+```
+
+```text
+Dry run. half-tab 1920x1080 -> 1920x1080 per eye -> full-sbs 3840x1080. No file written.
+```
+
+The free check reads the frame size. You tell StereoWeave how the two views are packed. A 1920×1080 frame alone cannot tell you which layout to choose.
+
+| Language | Try the command above |
+|---|---|
+| English | **Check the size for Full SBS glasses.** Leave `--dry-run` in place. The red top view and blue bottom view should give `3840x1080`. No movie is saved. |
+| Español | **Comprueba el tamaño para gafas 3D con Full SBS.** Descarga `half-tab.mov` y ejecuta el comando con `--dry-run`. Debe aparecer `3840x1080`. No se guarda ningún vídeo. |
+| Português do Brasil | **Confira a resolução para óculos 3D no modo Full SBS.** Baixe `half-tab.mov` e rode o comando com `--dry-run`. O resultado esperado é `3840x1080`. Nenhum vídeo será salvo. |
+| العربية | **تحقّق من دقّة الفيديو لنظارات ثلاثية الأبعاد في وضع Full SBS.** نزّل `half-tab.mov` وشغّل الأمر مع `--dry-run`. يُفترض أن تظهر الدقّة `3840x1080` من دون حفظ ملف فيديو. |
+| 简体中文 | **检查 3D 眼镜全宽左右格式（Full SBS）的视频分辨率。** 下载 `half-tab.mov`，运行上面的命令并保留 `--dry-run`。应显示 `3840x1080`，不会生成视频文件。 |
+
+To save a movie, [get StereoWeave Pro for $29 once](https://buy.polar.sh/polar_cl_MrcR0NZr2XlxyaOUb0Mb1LfcYkpRB95tdMtpr1Okyyf), activate your key and run the command again without `--dry-run`. Pick a new output name to avoid replacing a file. Pro covers up to three personal Macs.
+
+### Match the file to your display
+
+| Each view is 1920×1080 before packing | File dimensions | Layout option |
+|---|---|---|
+| Side by side, full width | 3840×1080 | `full-sbs` |
+| Side by side, squeezed horizontally | 1920×1080 | `half-sbs` |
+| Top and bottom, full height | 1920×2160 | `full-tab` |
+| Top and bottom, squeezed vertically | 1920×1080 | `half-tab` |
+
+Use `--in-layout` for the file and `--out-layout` for the player or display. The older `tab` option reads full height and writes half height. Expanding a squeezed view restores its proportions. Detail lost when squeezing stays lost.
+
+[XREAL’s One series guide](https://tutorials.xreal.com/docs/glasses/one-series/osd/3d-mode/) lists 3840×1080 for Full SBS and 1920×1080 for Half SBS. For the EH-TW7100 projector, [Epson South Africa](https://www.epson.co.za/projectors/home/entertainment/eh-tw7100-with-hc-lamp-warranty-v11h959040) and [Epson Middle East](https://www.epson-middleeast.com/en/projectors/home/entertainment/eh-tw7100-with-hc-lamp-warranty-v11h959040) list both side-by-side and top-and-bottom input. Check your model’s timing limits before playback.
+
+**What we tested.** On a Mac, the two-frame Half TAB sample converted to 3840×1080 Full SBS. The first decoded frame had red on the left and blue on the right. The check does not test playback, cable bandwidth or a physical display. We have not tested these glasses or projectors.
+
+## Check display bandwidth without hardware
+
+```sh
 stereoweave edid inspect --fixture xreal-ar-glasses
 stereoweave edid budget --width 3840 --height 1080 --hz 60 --link usbc-4lane
 ```
 
-Decodes the bundled `XREAL Air/One` EDID 1.4 fixture (`1920x1080@60.0Hz`, missing Full-SBS / HDMI 3D flags) and verifies `6.27 Gbps` fits `usbc-4lane` (`24.2% load`) offline. To keep the examples handy, star [StereoWeave on GitHub](https://github.com/raydeoliveira/stereoweave).
+The bundled EDID fixture reports 1920×1080 at 60 Hz. The bandwidth calculation for 3840×1080 at 60 Hz uses 6.27 Gbps, or 24.2% of the four-lane USB-C link in this example.
 
-## Footprint
+## Release measurements
 
-Measured for v0.2.2 on Apple M4 Max (`arm64-apple-macos14.0`, Swift 6.4.2); the Linux build comes from CI on Ubuntu 22.04 with Swift 6.4.3:
+For v0.2.3, the stripped Apple Silicon binary measured 848,128 bytes. All 70 tests passed on macOS, including the Half TAB movie conversion and checks that a dry run leaves an existing output file untouched.
+
+### Previous release measurements
+
+These measurements cover v0.2.2 on an Apple M4 Max with Swift 6.4.2 and Ubuntu 22.04 with Swift 6.4.3.
 
 | Metric | Measured Value |
 |---|---|
@@ -36,19 +79,20 @@ Measured for v0.2.2 on Apple M4 Max (`arm64-apple-macos14.0`, Swift 6.4.2); the 
 | VESA EDID 1.4, CTA-861 (data blocks merged across every extension block) and HDMI 3D VSDB decoding; DisplayID extension blocks are detected, not decoded (`edid inspect`) | Included | Free |
 | VESA CVT-RB2 timing synthesis & HDMI/DP/USB-C link-budget solver (`edid budget`) | Included | Free |
 | Dry-run EDID patch preview & checksum verification (`edid patch --dry-run`) | Included | Free |
+| Check image and movie dimensions (`weave --dry-run` or `convert --dry-run` on macOS) | Included | Free |
 | Dubois color-preserving Red/Cyan anaglyph Metal preview (`weave --out-layout dubois-anaglyph`; macOS) | Included | Free |
 | Override restore with a `--dry-run` plan; never deletes an override StereoWeave did not install unless `--force` (`edid restore`) | Included | Free |
-| Stdio MCP server: `probe_displays`, `inspect_edid`, `solve_link_budget`, dry-run `patch_edid`, and anaglyph-only `weave_frame` | Included | Free |
+| Stdio MCP server: `probe_displays`, `inspect_edid`, `solve_link_budget`, dry-run `patch_edid`, and `weave_frame` for anaglyph output, plus `dry_run` on both media tools | Included | Free |
 | Surgical EDID binary + macOS DisplayOverride plist export (`full-sbs-1080p`, `full-sbs-1080p-120`, `force-rgb444`, `hdmi-3d-framepack`) | Included | Pro ($29) |
 | Staged override installer: identity and provenance checks, snapshot, confirmation prompt, signal-safe discard (`edid apply`; macOS) | Included | Pro ($29) |
-| Full Metal GPU weaver (Full-SBS, Half-SBS unsqueeze, TAB, Row/Col Interlaced, Checkerboard, Slanted Subpixel Lenticular, RGB-D DIBR; macOS) | Included | Pro ($29) |
+| Full Metal GPU weaver (Full-SBS, Half-SBS unsqueeze, Full and Half TAB, Row/Col Interlaced, Checkerboard, Slanted Subpixel Lenticular, RGB-D DIBR; macOS) | Included | Pro ($29) |
 | Bidirectional hardware VideoToolbox MV-HEVC Spatial Video <-> 3D stereo video transcoding with audio pass-through (`convert`; macOS) | Included | Pro ($29) |
 
 **Explicit Non-Goals & Current Verification Limits:**
 - **Release binaries for macOS Apple Silicon (`arm64`, macOS 14+) and Linux x86_64 (glibc 2.35+); no Windows build.** On Linux, `weave` and `convert` exit `3` (no Metal or VideoToolbox), and so do the MCP `weave_frame` and `convert_spatial_media` tools. Linux does not read macOS override files, so there `edid apply` and `edid restore` exit `3` unless `--override-dir` names a directory. To load a patched EDID on Linux, write it with `edid patch --out <name>.bin` (Pro) and use the kernel parameter `drm.edid_firmware=<connector>:edid/<name>.bin`.
 - **No kernel extensions, SIP disabling, or game-engine DLL injection.** Display overrides use Apple's standard `/Library/Displays/Contents/Resources/Overrides` plist path (requires `sudo` when targeting the system directory). macOS reads an override only when the display reconnects or the Mac reboots.
 - **No `edid verify`.** StereoWeave cannot tell whether macOS accepted an override or whether the display shows a picture with it; it only checks the file it wrote.
-- **Hardware testing disclosure:** the 63 automated tests ran on an Apple M4 Max Mac: read-only CoreGraphics/IOKit probing of the attached display, Metal GPU pixel oracles across all 8 layouts + RGB-D DIBR, VideoToolbox MV-HEVC <-> Full-SBS round trips, pseudo-terminal confirmation and signal tests against the compiled binary, and Polar.sh licensing against a loopback HTTP server and a stubbed transport. Every override test writes into a temporary directory; no override was installed for a real display. Physical AR glasses (XREAL/VITURE/Rokid), lenticular monitors (Samsung Odyssey 3D / Acer SpatialLabs), and 3D projectors have **not** been tested: EDID transformations are verified against VESA EDID 1.4 / CTA-861 binary fixtures, VESA CVT 1.2 reference timings, and strict checksum re-parsing. On Linux, 55 of the tests ran in GitHub Actions on Ubuntu 22.04 (the Metal and VideoToolbox suites are macOS-only). There `probe` was tested against fixture `/sys/class/drm` trees, not a physical display, and `--version` plus an MCP session ran from the release archive in `debian:bookworm-slim` as user `nobody`.
+- **Hardware testing disclosure:** the 63 automated tests for v0.2.2 ran on an Apple M4 Max Mac: read-only CoreGraphics/IOKit probing of the attached display, Metal GPU pixel oracles across all 8 layouts + RGB-D DIBR, VideoToolbox MV-HEVC <-> Full-SBS round trips, pseudo-terminal confirmation and signal tests against the compiled binary, and Polar.sh licensing against a loopback HTTP server and a stubbed transport. Every override test writes into a temporary directory; no override was installed for a real display. Physical AR glasses (XREAL/VITURE/Rokid), lenticular monitors (Samsung Odyssey 3D / Acer SpatialLabs), and 3D projectors have **not** been tested: EDID transformations are verified against VESA EDID 1.4 / CTA-861 binary fixtures, VESA CVT 1.2 reference timings, and strict checksum re-parsing. On Linux, 55 of the tests ran in GitHub Actions on Ubuntu 22.04 (the Metal and VideoToolbox suites are macOS-only). There `probe` was tested against fixture `/sys/class/drm` trees, not a physical display, and `--version` plus an MCP session ran from the release archive in `debian:bookworm-slim` as user `nobody`.
 
 ## Install & Uninstall
 
@@ -59,13 +103,15 @@ brew install raydeoliveira/tap/stereoweave
 stereoweave edid inspect --fixture xreal-ar-glasses
 ```
 
-The release page provides the macOS and Linux archives, the MCP bundle and SHA-256 checksums. [Version 0.2.2 downloads](https://github.com/raydeoliveira/stereoweave/releases/tag/v0.2.2)
+The release page provides the macOS and Linux archives, the MCP bundle and SHA-256 checksums. [Version 0.2.3 downloads](https://github.com/raydeoliveira/stereoweave/releases/tag/v0.2.3)
 
 ### macOS Release Tarball
+
+The Apple Silicon binary has an ad hoc signature. It has no Developer ID signature or Apple notarization.
 ```bash
 shasum -a 256 --ignore-missing -c SHA256SUMS.txt
-tar -xzf stereoweave-0.2.2-macos-arm64.tar.gz
-install -m 755 stereoweave-0.2.2-macos-arm64/stereoweave /usr/local/bin/stereoweave
+tar -xzf stereoweave-0.2.3-macos-arm64.tar.gz
+install -m 755 stereoweave-0.2.3-macos-arm64/stereoweave /usr/local/bin/stereoweave
 stereoweave --version
 ```
 
@@ -75,26 +121,15 @@ The Linux build needs glibc 2.35 or later (Ubuntu 22.04+, Debian 12+) and libcur
 
 ```sh
 sudo apt-get install -y libcurl4   # Debian and Ubuntu
-curl -fLO https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.2/stereoweave-0.2.2-linux-x86_64.tar.gz
-curl -fLO https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.2/SHA256SUMS.txt
+curl -fLO https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.3/stereoweave-0.2.3-linux-x86_64.tar.gz
+curl -fLO https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.3/SHA256SUMS.txt
 sha256sum --ignore-missing -c SHA256SUMS.txt
-tar -xzf stereoweave-0.2.2-linux-x86_64.tar.gz
-sudo install -m 0755 stereoweave-0.2.2-linux-x86_64/stereoweave /usr/local/bin/stereoweave
+tar -xzf stereoweave-0.2.3-linux-x86_64.tar.gz
+sudo install -m 0755 stereoweave-0.2.3-linux-x86_64/stereoweave /usr/local/bin/stereoweave
 stereoweave probe --json
 ```
 
 To run the MCP server in a container, build the repository's [Dockerfile](https://github.com/raydeoliveira/stereoweave/blob/main/Dockerfile) with `docker build --platform linux/amd64 -t stereoweave .` and start it with `docker run -i --rm stereoweave`. It runs `stereoweave mcp` as user `nobody` in `debian:bookworm-slim`.
-
-### Build From Source (Swift 6.1+; macOS 14+, or Linux with `libcurl4-openssl-dev` installed)
-```bash
-# Commercial build (Free Core + Polar.sh Pro activation):
-swift build -c release
-swift test
-
-# Open-Source Edition build (all features unlocked offline; no command needs the network):
-swift build -c release -Xswiftc -DOSS_EDITION
-swift test -Xswiftc -DOSS_EDITION
-```
 
 ### Uninstall
 ```bash

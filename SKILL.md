@@ -44,7 +44,17 @@ stereoweave --describe
    ```
 
 ## Spatial 3D Media & Metal GPU Weaving
-- Convert Apple MV-HEVC Spatial Video -> Full-SBS 3840x1080 for AR glasses:
+On Apple Silicon, [download the test clip](https://raw.githubusercontent.com/raydeoliveira/stereoweave/main/examples/half-tab.mov) and check the output dimensions from its folder.
+
+```sh
+stereoweave convert --input half-tab.mov --in-layout half-tab --out-layout full-sbs --output glasses.mov --dry-run --json
+```
+
+Expect `dryRun=true`, `outputWidth=3840` and `outputHeight=1080`. No file is written. Ask which layout the input uses if it is unclear. A 1920×1080 movie can contain Half SBS or Half TAB. Use `full-tab` for two full-height views and `half-tab` for vertically squeezed views. The older `tab` option reads Full TAB and writes Half TAB.
+
+Both `weave_frame` and `convert_spatial_media` accept `dry_run: true` for free geometry checks. Rendering a movie requires Pro. The preview does not check playback on a physical display.
+
+- Convert Apple MV-HEVC Spatial Video to Full SBS for glasses:
   ```bash
   stereoweave convert --input spatial.mov --in-layout mv-hevc --out-layout full-sbs --output glasses_sbs.mov --json
   ```
