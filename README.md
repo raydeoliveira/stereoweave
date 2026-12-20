@@ -30,7 +30,7 @@ The free check reads the frame size. You tell StereoWeave how the two views are 
 | العربية | **هل تستخدم نظارات ثلاثية الأبعاد في وضع Full SBS؟** نزّل `half-tab.mov` وشغّل الأمر مع `--dry-run`. يُفترض أن تظهر الدقّة `3840x1080` من دون حفظ ملف فيديو. [جرّب مثال عرض النطاق الترددي لوصلة USB-C مجانًا.](https://raydeoliveira.github.io/scoop-hardware/try.html#ar) |
 | 简体中文 | **检查 3D 眼镜全宽左右格式（Full SBS）的视频分辨率。** 下载 `half-tab.mov`，运行上面的命令并保留 `--dry-run`。应显示 `3840x1080`，不会生成视频文件。 [免费试算 USB-C 带宽。](https://raydeoliveira.github.io/scoop-hardware/try.html#zh-CN) |
 
-To save a movie, [get StereoWeave Pro for $29 once](https://buy.polar.sh/polar_cl_MrcR0NZr2XlxyaOUb0Mb1LfcYkpRB95tdMtpr1Okyyf), activate your key and run the command again without `--dry-run`. Pick a new output name to avoid replacing a file. Pro covers up to three personal Macs.
+To save a movie, [get StereoWeave Pro for $29 once](https://buy.polar.sh/polar_cl_MrcR0NZr2XlxyaOUb0Mb1LfcYkpRB95tdMtpr1Okyyf?utm_source=github&utm_medium=listing&utm_campaign=stereoweave&utm_content=readme&utm_term=en), activate your key and run the command again without `--dry-run`. Pick a new output name to avoid replacing a file. Pro covers up to three personal Macs.
 
 ### Match the file to your display
 
