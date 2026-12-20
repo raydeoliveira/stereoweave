@@ -23,11 +23,12 @@ The free check reads the frame size. You tell StereoWeave how the two views are 
 
 | Language | Try the command above |
 |---|---|
-| English | **Check the size for Full SBS glasses.** Leave `--dry-run` in place. The red top view and blue bottom view should give `3840x1080`. No movie is saved. |
-| Español | **Comprueba el tamaño para gafas 3D con Full SBS.** Descarga `half-tab.mov` y ejecuta el comando con `--dry-run`. Debe aparecer `3840x1080`. No se guarda ningún vídeo. |
-| Português do Brasil | **Confira a resolução para óculos 3D no modo Full SBS.** Baixe `half-tab.mov` e rode o comando com `--dry-run`. O resultado esperado é `3840x1080`. Nenhum vídeo será salvo. |
-| العربية | **تحقّق من دقّة الفيديو لنظارات ثلاثية الأبعاد في وضع Full SBS.** نزّل `half-tab.mov` وشغّل الأمر مع `--dry-run`. يُفترض أن تظهر الدقّة `3840x1080` من دون حفظ ملف فيديو. |
-| 简体中文 | **检查 3D 眼镜全宽左右格式（Full SBS）的视频分辨率。** 下载 `half-tab.mov`，运行上面的命令并保留 `--dry-run`。应显示 `3840x1080`，不会生成视频文件。 |
+| English | **Check the size for Full SBS glasses.** Leave `--dry-run` in place. The red top view and blue bottom view should give `3840x1080`. No movie is saved. [Try the free USB-C bandwidth example.](https://raydeoliveira.github.io/scoop-hardware/try.html#en) |
+| Español | **Comprueba el tamaño para gafas 3D con Full SBS.** Descarga `half-tab.mov` y ejecuta el comando con `--dry-run`. Debe aparecer `3840x1080`. No se guarda ningún vídeo. [Prueba gratis el ejemplo de ancho de banda USB-C.](https://raydeoliveira.github.io/scoop-hardware/try.html#es) |
+| Português do Brasil | **Confira a resolução para óculos 3D no modo Full SBS.** Baixe `half-tab.mov` e rode o comando com `--dry-run`. O resultado esperado é `3840x1080`. Nenhum vídeo será salvo. [Teste grátis o exemplo de largura de banda USB-C.](https://raydeoliveira.github.io/scoop-hardware/try.html#pt-BR) |
+| Français | **Vous utilisez des lunettes 3D en mode Full SBS ?** Téléchargez `half-tab.mov` et lancez la commande avec `--dry-run`. La résolution `3840x1080` doit s’afficher sans créer de fichier vidéo. [Testez gratuitement le débit USB-C sur un exemple.](https://raydeoliveira.github.io/scoop-hardware/try.html#fr) |
+| العربية | **هل تستخدم نظارات ثلاثية الأبعاد في وضع Full SBS؟** نزّل `half-tab.mov` وشغّل الأمر مع `--dry-run`. يُفترض أن تظهر الدقّة `3840x1080` من دون حفظ ملف فيديو. [جرّب مثال عرض النطاق الترددي لوصلة USB-C مجانًا.](https://raydeoliveira.github.io/scoop-hardware/try.html#ar) |
+| 简体中文 | **检查 3D 眼镜全宽左右格式（Full SBS）的视频分辨率。** 下载 `half-tab.mov`，运行上面的命令并保留 `--dry-run`。应显示 `3840x1080`，不会生成视频文件。 [免费试算 USB-C 带宽。](https://raydeoliveira.github.io/scoop-hardware/try.html#zh-CN) |
 
 To save a movie, [get StereoWeave Pro for $29 once](https://buy.polar.sh/polar_cl_MrcR0NZr2XlxyaOUb0Mb1LfcYkpRB95tdMtpr1Okyyf), activate your key and run the command again without `--dry-run`. Pick a new output name to avoid replacing a file. Pro covers up to three personal Macs.
 
