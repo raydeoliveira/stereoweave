@@ -6,6 +6,8 @@
 
 StereoWeave estimates the bandwidth for a display mode and converts 3D photos and movies on Apple Silicon. On Linux x86_64, use the CLI or MCP server to inspect EDIDs and check link bandwidth.
 
+Want to enlarge one window on a Mac? [StereoWeave Viewer](#stereoweave-viewer-mac-app) is a free app for that.
+
 ## Check a Half TAB movie for 3D glasses
 
 On an Apple Silicon Mac running macOS 14 or later, [download the two-frame test movie](https://raw.githubusercontent.com/raydeoliveira/stereoweave/main/examples/half-tab.mov) and open Terminal in its folder. The macOS archive includes the same [half-tab.mov](examples/half-tab.mov) in `examples/`.
@@ -71,6 +73,22 @@ These measurements cover v0.2.2 on an Apple M4 Max with Swift 6.4.2 and Ubuntu 2
 | Linux x86_64 binary / tarball | `~59 MB` / `~22.7 MB` |
 | External dependencies | `0` on macOS (Apple system frameworks only; no FFmpeg, no Python); glibc 2.35+ and libcurl 4 on Linux |
 | Automated test suite | `63` tests on macOS (Metal, VideoToolbox, PTY confirmation, and signal E2E); `55` run on Linux |
+
+## StereoWeave Viewer (Mac app)
+
+StereoWeave Viewer shows an enlarged live copy of one window, such as a small video player. Pick a window, choose how to scale it and go full screen. You can compare Apple's MetalFX scaling with sharpening and plain linear scaling. The app is free. It shows a flat picture, records nothing and can't pass clicks to the original window.
+
+[Download StereoWeave Viewer 0.1.0](https://github.com/raydeoliveira/stereoweave/releases/download/v0.2.4/StereoWeaveViewer-0.1.0-macos-arm64.zip) (0.2 MB). It needs an Apple Silicon Mac with macOS 14 or later. The interface comes in English, Spanish, Brazilian Portuguese, French, Japanese, Simplified Chinese and Arabic. It opens with a sample picture, so you can try the scaling before you share a window. We've tested the scaling with generated images, not with a live window.
+
+Homebrew users can run `brew install --cask raydeoliveira/tap/stereoweave-viewer` instead.
+
+macOS blocks the first launch because the app is not notarized by Apple. If you downloaded the ZIP, check it before you extract it. The result should be `dbe8fff0a8addfdec7d9437b81af4f7b516d9dd59505d907ad2e33a10d41dfd4`.
+
+```sh
+shasum -a 256 StereoWeaveViewer-0.1.0-macos-arm64.zip
+```
+
+Open the app once, then choose **Open Anyway** under **System Settings → Privacy & Security**.
 
 ## What It Does / What It Does Not Do
 
