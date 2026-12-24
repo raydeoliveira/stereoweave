@@ -2,6 +2,14 @@
 
 All notable changes to StereoWeave are documented in this file.
 
+## StereoWeave Viewer 0.1.0 — 2026-12-23
+
+The first public build of the Mac app. It shows a scaled copy of one window.
+
+## [0.2.4] — 2026-12-20
+
+- The command checks that your Polar key belongs to StereoWeave before it asks for a device seat. The free commands still work without a key.
+
 ## [0.2.3] — 2026-12-20
 
 - Convert full-height and vertically squeezed top-and-bottom photos and movies with `full-tab` and `half-tab` on Apple Silicon. Existing `tab` commands keep their original behavior.
